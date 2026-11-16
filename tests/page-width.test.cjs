@@ -10,6 +10,8 @@ const root = path.resolve(__dirname, '..')
 const exceptions = new Set([
   'app/auth/select-church/page.tsx',
   'app/repertoire/player/page.tsx',
+  // WF-49: página pública de apresentação, com largura editorial própria (sem menu lateral).
+  'app/(marketing)/page.tsx',
 ])
 
 function listPages(dir) {
