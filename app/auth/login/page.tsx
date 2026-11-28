@@ -131,6 +131,12 @@ export default function LoginPage() {
           )}
         </div>
 
+        <p className="mt-6 text-center text-sm text-muted-foreground">
+          <a href={ROUTES.HOME} className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-foreground">
+            Conheça o Worship Flow e os planos
+          </a>
+        </p>
+
       </div>
     </div>
   )

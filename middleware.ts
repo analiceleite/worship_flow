@@ -48,7 +48,10 @@ export async function middleware(request: NextRequest) {
     response.headers.set('Referrer-Policy', 'no-referrer')
     response.headers.set('X-Robots-Tag', 'noindex, nofollow')
   }
-  if (!user) return isPublicRoute ? response : redirect(ROUTES.AUTH_LOGIN)
+  // WF-49: the exact root is the public landing page for visitors without a session.
+  // Authenticated people keep being redirected to their role's home further below.
+  const isLandingRoute = pathname === ROUTES.HOME
+  if (!user) return isPublicRoute || isLandingRoute ? response : redirect(ROUTES.AUTH_LOGIN)
   // Selection, recovery and invitation pages must work without an operational
   // membership. Merely possessing ?code=... is not authentication or a bypass
   // for protected pages.

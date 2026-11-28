@@ -58,6 +58,19 @@ test('a code query parameter and similar auth paths cannot bypass authentication
   assert.equal((await navigate('/auth/reset/opaque-token', { anonymous: true })).response.status, 200)
 })
 
+test('WF-49: only the exact root is public for visitors without a session', async () => {
+  for (const route of ['/', '/?utm_source=instagram']) {
+    const { response, calls } = await navigate(route, { anonymous: true })
+    assert.equal(response.status, 200, route)
+    assert.equal(response.headers.get('location'), null, route)
+    assert.equal(calls.length, 0, route)
+  }
+  for (const route of ['/songs', '/schedule', '/users', '/profile', '/release-notes']) {
+    const { response } = await navigate(route, { anonymous: true })
+    assert.equal(new URL(response.headers.get('location')).pathname, ROUTES.AUTH_LOGIN, route)
+  }
+})
+
 test('authenticated selection requires no active membership and never logs the person out', async () => {
   const { response, calls } = await navigate('/auth/select-church', { members: [] })
   assert.equal(response.status, 200)

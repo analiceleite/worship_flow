@@ -1,4 +1,23 @@
-const CACHE_NAME = 'worship-flow-v4'
+const CACHE_NAME = 'worship-flow-v5'
+
+// WF-49: `/` virou a página pública de apresentação, então nunca serve de fallback offline.
+// HTML de navegação não é cacheado; sem rede, mostramos uma página offline própria.
+function offlinePage() {
+  const html = '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">'
+    + '<meta name="viewport" content="width=device-width,initial-scale=1"><title>Sem conexão · Worship Flow</title>'
+    + '<style>body{font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100dvh;margin:0;padding:24px;'
+    + 'background:#1c1c1e;color:#f5f5f5;text-align:center}button{margin-top:16px;min-height:44px;padding:0 20px;'
+    + 'border-radius:10px;border:0;font:inherit;cursor:pointer}</style></head><body><main>'
+    + '<h1>Sem conexão</h1><p>Verifique sua internet e tente novamente.</p>'
+    + '<button type="button" onclick="location.reload()">Tentar novamente</button></main></body></html>'
+  return new Response(html, { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } })
+}
+
+// Antes os fallbacks eram encadeados com `||` sobre a Promise do cache. Como uma Promise é
+// sempre truthy, os fallbacks seguintes nunca rodavam; agora encadeiam com `.then`.
+function cachedOrNetworkError(request) {
+  return caches.match(request).then((cached) => cached || new Response('Network error', { status: 503 }))
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -47,14 +66,14 @@ self.addEventListener('fetch', (event) => {
 
   if (url.pathname.startsWith('/_next/') || url.pathname === '/sw.js') {
     event.respondWith(
-      fetch(event.request).catch(() => caches.match(event.request) || caches.match('/') || new Response('Network error', { status: 503 }))
+      fetch(event.request).catch(() => cachedOrNetworkError(event.request))
     )
     return
   }
 
   if (event.request.mode === 'navigate') {
     event.respondWith(
-      fetch(event.request).catch(() => caches.match('/'))
+      fetch(event.request).catch(() => offlinePage())
     )
     return
   }
@@ -70,7 +89,7 @@ self.addEventListener('fetch', (event) => {
 
   if (!shouldCacheAsset) {
     event.respondWith(
-      fetch(event.request).catch(() => caches.match(event.request) || caches.match('/') || new Response('Network error', { status: 503 }))
+      fetch(event.request).catch(() => cachedOrNetworkError(event.request))
     )
     return
   }

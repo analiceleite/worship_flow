@@ -1,5 +1,7 @@
 export const ROUTES = {
   HOME: '/',
+  // WF-49: para visitantes sem sessão, `/` é a página pública de apresentação.
+  LANDING_PLANS: '/#planos',
   SONGS: '/songs',
   USERS: '/users',
   REPERTOIRE: '/repertoire',

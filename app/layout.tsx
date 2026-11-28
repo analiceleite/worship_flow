@@ -6,14 +6,16 @@ import { PwaRegister } from '@/components/pwa-register'
 import { ThemeProvider } from '@/components/theme-provider'
 import { ApplicationShell } from '@/components/application-shell'
 import { Toaster } from '@/components/ui/sonner'
+import { siteUrl } from '@/lib/marketing/site-url'
 import './globals.css'
 
 const _geist = Geist({ subsets: ["latin"] });
 const _geistMono = Geist_Mono({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: 'Worship Flow - Igreja PV',
-  description: 'Gerenciamento de repertório musical para ministério de louvor',
+  metadataBase: siteUrl(),
+  title: { default: 'Worship Flow', template: '%s · Worship Flow' },
+  description: 'Escala, repertório e cifras do ministério de louvor em um só lugar.',
   manifest: '/manifest.webmanifest',
   generator: 'v0.app',
   icons: {
